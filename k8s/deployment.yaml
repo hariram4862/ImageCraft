@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imagecraft-resizer
+  labels:
+    app: imagecraft-resizer
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: imagecraft-resizer
+  template:
+    metadata:
+      labels:
+        app: imagecraft-resizer
+    spec:
+      containers:
+        - name: resizer
+          image: <registry>/imagecraft-resizer:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: LOG_LEVEL
+              value: info
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: imagecraft-resizer-secrets
+                  key: database_url
+            - name: S3_BUCKET
+              valueFrom:
+                configMapKeyRef:
+                  name: imagecraft-resizer-config
+                  key: s3_bucket
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10

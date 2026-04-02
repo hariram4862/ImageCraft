@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: imagecraft-resizer-config
+data:
+  s3_bucket: imagecraft-resizer-assets
+  s3_region: us-east-1
+  s3_prefix: resized
